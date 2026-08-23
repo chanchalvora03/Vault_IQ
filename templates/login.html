@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}{% block content %}
+<div class="row align-items-center min-vh-90">
+<div class="col-lg-6"><h1 class="display-4 fw-bold">VaultIQ</h1><p class="lead text-muted">Intelligent password security, not just password storage.</p>
+<div class="card p-4"><h5>Security features</h5><ul><li>Encrypted credentials</li><li>Password health & reuse analysis</li><li>Windows Hello fingerprint authentication</li><li>Auto-lock & security logs</li></ul></div></div>
+<div class="col-lg-5 offset-lg-1"><div class="card auth-box"><h2>Login</h2><p class="text-muted">If Windows Hello is registered for your account, VaultIQ will request your fingerprint after your password.</p>
+<form method="POST" action="/login"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input class="form-control mb-3" name="username" placeholder="Username" required><input class="form-control mb-3" type="password" name="password" placeholder="Password" required><button class="btn btn-primary w-100">Continue</button></form><hr><div class="text-center">No account? <a href="/register">Register</a></div></div></div></div>
+{% endblock %}

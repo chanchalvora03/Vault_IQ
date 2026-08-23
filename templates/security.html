@@ -1,0 +1,69 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2>Security Center</h2>
+<p class="text-muted">Risk analysis is performed server-side; plaintext passwords are not sent to the browser.</p>
+
+<div class="card p-4 mt-3">
+    <h4>Vault Score: <span class="text-primary">{% if stats.health is not none %}{{ stats.health }}/100{% else %}--{% endif %}</span></h4>
+    <p>Credentials: {{ stats.total }} | Weak: {{ stats.weak }} | Reused: {{ stats.reused }} | Old: {{ stats.old }} | Breached checks: {{ stats.breached }}</p>
+    <h5>Security Advisor</h5>
+    <ul>
+        {% for a in advice %}
+        <li>{{ a }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="card p-4 mt-4">
+    <h4>Credential Risk</h4>
+    <div class="table-responsive">
+        <table class="table">
+            <tr><th>Website</th><th>Strength</th><th>Age</th><th>Reuse</th><th>ML Risk</th></tr>
+            {% for item in stats.credentials %}
+            <tr>
+                <td>{{ item.website }}</td>
+                <td>{{ item.strength }}</td>
+                <td>{{ item.age_days }} days</td>
+                <td>{{ 'Yes' if item.reused else 'No' }}</td>
+                <td>{{ ml_risk_probability(item) }}%</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted">No credentials available for analysis.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<div class="card p-4 mt-4">
+    <h4>Fingerprint / Passkey</h4>
+    <p class="text-muted">Uses WebAuthn and Windows Hello. Your fingerprint is handled by Windows and is never stored by VaultIQ.</p>
+    {% if user['passkey_enabled'] %}
+    <p class="text-success">Windows Hello is registered on this device.</p>
+    {% else %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button id="registerPasskey" class="btn btn-dark" onclick="registerPasskey()">Register this device</button>
+    <div id="passkeyStatus" class="small mt-2 text-muted"></div>
+    {% endif %}
+</div>
+
+<div class="card p-4 mt-4">
+    <h4>Auto-Lock</h4>
+    <p>Vault automatically locks after <b>5 minutes</b> of inactivity.</p>
+</div>
+
+<div class="card p-4 mt-4">
+    <h4>Encrypted Backup</h4>
+    <form method="POST" action="/backup/export" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-8"><input type="password" name="backup_password" class="form-control" placeholder="Backup password" required></div>
+        <div class="col-md-4"><button class="btn btn-success w-100">Export Encrypted Backup</button></div>
+    </form>
+    <hr>
+    <form method="POST" action="/backup/import" enctype="multipart/form-data" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-5"><input type="file" name="backup_file" class="form-control" accept=".vaultiq" required></div>
+        <div class="col-md-5"><input type="password" name="backup_password" class="form-control" placeholder="Backup password" required></div>
+        <div class="col-md-2"><button class="btn btn-warning w-100">Restore</button></div>
+    </form>
+</div>
+{% endblock %}
